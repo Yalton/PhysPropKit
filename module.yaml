@@ -1,0 +1,20 @@
+name: PhysPropKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Networked physics props: hold ownership, snapshot smoothing, hold spring and prop budget."
+replaces:
+  - "picking up and carrying physics objects in multiplayer"
+  - "smoothing networked rigid body snapshots on clients"
+  - "who is holding which prop, with one prop per player"
+  - "capping the number of live physics props"
+install: "git submodule add git@repo.billbert.co:artifactory/PhysPropKit.git addons/PhysPropKit"
+setup: []
+entry:
+  - "HoldRegistry"
+  - "SnapshotInterpolator"
+  - "HoldSpring"
+  - "PropBudget"
+liveness: "[PhysPropKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../PhysPropKit.demo -- --smoke"

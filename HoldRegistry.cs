@@ -18,6 +18,9 @@ namespace PhysPropKit;
 /// </remarks>
 public sealed class HoldRegistry<T> where T : notnull
 {
+    /// <summary>Creates an empty registry. The first kit object in a process prints the liveness marker.</summary>
+    public HoldRegistry() => KitLive.Announce();
+
     private readonly Dictionary<T, long> _holderOf = new();
     private readonly Dictionary<long, T> _heldBy = new();
 
@@ -116,7 +119,11 @@ public sealed class PropBudget<T> where T : notnull
 {
     private readonly List<(T Prop, long SpawnedAtMsec)> _live = new();
 
-    public PropBudget(int capacity = 40) => Capacity = Math.Max(1, capacity);
+    public PropBudget(int capacity = 40)
+    {
+        KitLive.Announce();
+        Capacity = Math.Max(1, capacity);
+    }
 
     public int Capacity { get; }
     public int Count => _live.Count;

@@ -15,6 +15,9 @@ namespace PhysPropKit;
 /// </remarks>
 public sealed class SnapshotInterpolator
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public SnapshotInterpolator() => KitLive.Announce();
+
     private Vector3 _targetPosition;
     private Quaternion _targetRotation = Quaternion.Identity;
     private Vector3 _targetVelocity;
@@ -86,7 +89,11 @@ public sealed class SnapshotClock
 {
     private double _accumulator;
 
-    public SnapshotClock(double hz = 20.0) => Hz = hz;
+    public SnapshotClock(double hz = 20.0)
+    {
+        KitLive.Announce();
+        Hz = hz;
+    }
 
     /// <summary>Snapshots per second. Values at or below zero send every tick.</summary>
     public double Hz { get; set; }
@@ -121,6 +128,9 @@ public sealed class SnapshotClock
 /// </remarks>
 public static class HoldSpring
 {
+    // The first use of any kit type prints the liveness marker.
+    static HoldSpring() => KitLive.Announce();
+
     /// <summary>Linear velocity that moves a body toward <paramref name="desired"/>.</summary>
     /// <param name="strength">
     /// Higher tracks the hold point more tightly. The source used 12, which feels responsive
@@ -154,6 +164,9 @@ public static class HoldSpring
 /// </remarks>
 public sealed class ImpactVelocitySampler
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public ImpactVelocitySampler() => KitLive.Announce();
+
     private Vector3 _beforeStep;
 
     /// <summary>Call at the end of every <c>_PhysicsProcess</c>.</summary>
@@ -180,6 +193,9 @@ public sealed class ImpactVelocitySampler
 /// <summary>Cone-based target selection for grabbing at a distance.</summary>
 public static class AimAssist
 {
+    // The first use of any kit type prints the liveness marker.
+    static AimAssist() => KitLive.Announce();
+
     /// <summary>
     /// Whether a candidate is inside the grab cone.
     /// </summary>

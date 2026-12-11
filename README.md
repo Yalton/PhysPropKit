@@ -13,26 +13,55 @@ Dependency-free — only `using Godot` and `System`.
 |------|------|
 | `PropSync.cs` | `SnapshotInterpolator`, `SnapshotClock`, `HoldSpring`, `ImpactVelocitySampler`, `AimAssist`. |
 | `HoldRegistry.cs` | `HoldRegistry<T>` (who holds what) and `PropBudget<T>` (the spawn cap). |
+| `KitLive.cs` | Prints the `[PhysPropKit] live` marker once per process. |
 
-No `Log.cs`: nothing here logs.
+No `Log.cs`: the only output is the one-time liveness marker.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/PhysPropKit.git addons/PhysPropKit
+git submodule add git@repo.billbert.co:artifactory/PhysPropKit.git addons/PhysPropKit
 ```
 
-Or copy the folder into `res://addons/PhysPropKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/PhysPropKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/PhysPropKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. The server keeps one `HoldRegistry` of who holds
+which prop; each networked prop smooths the snapshots it receives:
+
+```csharp
+using Godot;
+using PhysPropKit;
+
+public partial class Prop : RigidBody3D
+{
+    public static readonly HoldRegistry<RigidBody3D> Holds = new();   // prints "[PhysPropKit] live" once
+
+    private readonly SnapshotInterpolator _interp = new();
+
+    public override void _Ready() =>
+        _interp.Prime(GlobalPosition, GlobalBasis.GetRotationQuaternion());
+
+    public void OnSnapshot(Vector3 position, Quaternion rotation, Vector3 velocity) =>
+        _interp.Receive(position, rotation, velocity);
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Multiplayer.IsServer()) return;
+        var (p, r) = _interp.Advance(delta, GlobalPosition, GlobalBasis.GetRotationQuaternion());
+        GlobalPosition = p;
+        GlobalBasis = new Basis(r);
+    }
+
+    public bool Grab(long peerId) => Holds.TryGrab(peerId, this, out _);
+}
+```
+
+Running the game prints `[PhysPropKit] live` once, on the first use of any kit
+type.
 
 ## Scope
 
